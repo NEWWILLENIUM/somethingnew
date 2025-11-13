@@ -1,0 +1,39 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Agent {
+  id        Int       @id @default(autoincrement())
+  name      String
+  split     Float     // e.g., 0.7 for 70%
+  deals     Deal[]
+}
+
+model Property {
+  id         Int     @id @default(autoincrement())
+  address    String
+  mlsId      String? 
+  listingPrice Int?
+  salePrice  Int?
+  status     String
+  closeDate  DateTime?
+  agentId    Int?
+  agent      Agent?  @relation(fields: [agentId], references: [id])
+}
+
+model Deal {
+  id          Int      @id @default(autoincrement())
+  propertyId  Int
+  agentId     Int
+  salePrice   Int
+  companyRate Float    // e.g., 0.03
+  agentSplit  Float
+  createdAt   DateTime @default(now())
+
+  agent     Agent     @relation(fields: [agentId], references: [id])
+  property  Property  @relation(fields: [propertyId], references: [id])
+}
